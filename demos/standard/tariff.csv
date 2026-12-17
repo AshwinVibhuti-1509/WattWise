@@ -1,0 +1,4 @@
+mode,fixed_charge_inr,flat_rate_inr_per_kwh,slab_index,cumulative_upper_kwh,slab_rate_inr_per_kwh
+progressive,100,,1,50,4
+progressive,100,,2,100,6
+progressive,100,,3,,8

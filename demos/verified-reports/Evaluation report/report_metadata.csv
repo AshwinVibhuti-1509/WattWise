@@ -1,0 +1,2 @@
+report_type,dataset_id,dataset_class,source,days,tariff_mode,fixed_charge_inr,flat_rate_inr_per_kwh,total_kwh,total_cost_inr,assumptions
+forecast_evaluation,60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,rolling_origin,,,,,,,Historical backtest; prior consecutive observations only; not guaranteed future accuracy; zero actuals excluded from MAPE

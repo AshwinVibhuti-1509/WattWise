@@ -1,0 +1,2 @@
+# Licensing proposal — owner decision required
+MIT is a reasonable proposed permissive license for the original WattWise source, subject to all student contributors and institutional policies agreeing. No license has been applied and no repository has been published. Until approval, do not imply that third parties have a public reuse license. Preserve attribution and any third-party tool notices; the production code uses standard-library C++17 and original offline HTML/CSS/JavaScript.

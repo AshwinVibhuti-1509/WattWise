@@ -1,0 +1,2 @@
+report_type,dataset_id,dataset_class,source,days,tariff_mode,fixed_charge_inr,flat_rate_inr_per_kwh,total_kwh,total_cost_inr,assumptions
+forecast,60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,forecast,,progressive,100,,150,800,Simple moving average; monthly totals not normalized by month length; no accuracy guarantee; not actual reading; confirmed user-defined tariff only; fixed charge once; taxes subsidies rebates excluded

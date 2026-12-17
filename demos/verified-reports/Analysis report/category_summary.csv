@@ -1,0 +1,5 @@
+dataset_id,dataset_class,category,period_kwh,share_percent
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,Heating,60,41.972717733473246
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,Cooling,54,37.775445960125921
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,Electronics,21.75,15.215110178384052
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,Lighting,7.1999999999999993,5.036726128016789

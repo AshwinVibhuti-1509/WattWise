@@ -1,0 +1,2 @@
+report_type,dataset_id,dataset_class,source,days,tariff_mode,fixed_charge_inr,flat_rate_inr_per_kwh,total_kwh,total_cost_inr,assumptions
+household_analysis,60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,appliance_estimate,30,progressive,100,,142.94999999999999,757.69999999999993,Constant effective daily usage; estimates not verified meter readings; illustrative/user-defined tariff if confirmed; blank tariff mode means not applied; fixed charge once; taxes subsidies rebates excluded; import text columns as text

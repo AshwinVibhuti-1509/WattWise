@@ -1,0 +1,4 @@
+granularity,period,source,energy_kwh
+monthly,2026-09,user_entered_estimate,120
+monthly,2026-10,user_entered_estimate,150
+monthly,2026-11,user_entered_estimate,180

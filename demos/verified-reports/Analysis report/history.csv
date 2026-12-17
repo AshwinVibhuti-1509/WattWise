@@ -1,0 +1,4 @@
+dataset_id,dataset_class,granularity,period,source,energy_kwh
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,monthly,2026-09,user_entered_estimate,120
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,monthly,2026-10,user_entered_estimate,150
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,monthly,2026-11,user_entered_estimate,180

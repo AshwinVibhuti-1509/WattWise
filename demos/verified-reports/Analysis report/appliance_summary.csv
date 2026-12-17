@@ -1,0 +1,6 @@
+dataset_id,dataset_class,id,name,category,power_w,quantity,daily_hours,daily_kwh,period_kwh,share_percent
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,5,Water heater,Heating,2000,1,1,2,60,41.972717733473246
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,2,Fans,Cooling,75,3,8,1.8,54,37.775445960125921
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,4,Television,Electronics,100,1,4,0.40000000000000002,12,8.3945435466946492
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,3,Laptop,Electronics,65,1,5,0.32500000000000001,9.75,6.8205666316894025
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,1,LED bulbs,Lighting,10,4,6,0.23999999999999999,7.1999999999999993,5.036726128016789

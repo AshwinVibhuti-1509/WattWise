@@ -1,0 +1,51 @@
+#include "wattwise/forecast.hpp"
+#include "wattwise/scenario.hpp"
+#include "test_support.hpp"
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <stdexcept>
+namespace fs=std::filesystem;
+using namespace wattwise;
+std::string read_file(const fs::path& p){std::ifstream f(p,std::ios::binary);return {std::istreambuf_iterator<char>(f),{}};}
+void write_file(const fs::path& p,const std::string& s){std::ofstream f(p,std::ios::binary);f<<s;if(!f)throw std::runtime_error("test write failed");}
+int main(int argc,char** argv){if(argc!=2)return 2;Tests t;auto parent=fs::u8path(argv[1]);auto dir=parent/"dataset";auto repo=DatasetRepository::create(dir,DatasetClass::synthetic);const std::string src="user_entered_estimate";const std::string meter="user_reported_meter_derived";auto monthly=[&](std::string p,double v){return HistoryRecord{"monthly",p,src,v};};
+    t.check("empty history",repo->history().empty());
+    t.rejects<std::exception>("invalid leap date",[]{validate_date("2026-02-29");});validate_date("2024-02-29");t.check("valid leap date",preceding_period("daily","2024-03-01")=="2024-02-29");
+    t.check("century rule",preceding_period("daily","1900-03-01")=="1900-02-28");t.check("year transition",preceding_period("monthly","2027-01")=="2026-12");
+    t.rejects<std::exception>("bad calendar width",[]{validate_date("2026-2-01");});t.rejects<std::exception>("invalid month",[]{validate_date("2026-13-01");});
+    repo->add_history(monthly("2026-11",120),"2026-12-01");repo->add_history(monthly("2026-09",90),"2026-12-01");repo->add_history(monthly("2026-10",105),"2026-12-01");
+    t.check("chronological sort",repo->history().front().period=="2026-09");auto saved=read_file(dir/"history.csv");
+    t.rejects<std::exception>("duplicate period/source",[&]{repo->add_history(monthly("2026-11",2),"2026-12-01");});t.check("duplicate no mutation",read_file(dir/"history.csv")==saved);
+    t.rejects<std::exception>("incomplete period",[&]{repo->add_history(monthly("2026-12",1),"2026-12-11");});
+    t.rejects<std::exception>("invalid history NaN",[&]{repo->add_history(monthly("2026-08",std::numeric_limits<double>::quiet_NaN()),"2026-12-01");});
+    t.rejects<std::exception>("infinite history",[&]{repo->add_history(monthly("2026-08",std::numeric_limits<double>::infinity()),"2026-12-01");});
+    t.rejects<std::exception>("negative history",[&]{repo->add_history(monthly("2026-08",-1),"2026-12-01");});
+    t.rejects<std::exception>("negative underflow CSV",[&]{decode_history("granularity,period,source,energy_kwh\nmonthly,2026-08,user_entered_estimate,-1e-999\n");});
+    t.rejects<std::exception>("forecast as history",[&]{repo->add_history({"monthly","2026-08","forecast",1},"2026-12-01");});
+    auto f=forecast(repo->metadata(),repo->history(),"monthly",src,"2026-12-11",3);t.near("forecast A",f.kwh,105);t.check("forecast provenance",f.dataset_class=="synthetic"&&f.history_source==src&&f.target=="2026-12"&&f.used.size()==3);t.check("forecast nonmutation",read_file(dir/"history.csv")==saved);
+    for(auto a: {History{monthly("2026-09",120),monthly("2026-10",150),monthly("2026-11",180)},History{monthly("2026-09",140),monthly("2026-10",130),monthly("2026-11",160)}}){auto x=forecast(repo->metadata(),a,"monthly",src,"2026-12-11",3);t.near("reference B/C",x.kwh,a.front().kwh==120?150:430.0/3);}
+    t.rejects<std::exception>("window zero",[&]{forecast(repo->metadata(),repo->history(),"monthly",src,"2026-12-11",0);});t.rejects<std::exception>("window too big",[&]{forecast(repo->metadata(),repo->history(),"monthly",src,"2026-12-11",121);});
+    t.rejects<std::exception>("gap at end",[&]{forecast(repo->metadata(),repo->history(),"monthly",src,"2027-01-01",3);});t.rejects<std::exception>("insufficient",[&]{forecast(repo->metadata(),repo->history(),"monthly",src,"2026-12-11",4);});t.rejects<std::exception>("mixed source cannot fill gap",[&]{forecast(repo->metadata(),{{"monthly","2026-10",meter,5},monthly("2026-11",5)},"monthly",src,"2026-12-11",2);});
+    t.near("unsorted and future filtered",forecast(repo->metadata(),{monthly("2026-11",120),monthly("2026-12",999),monthly("2026-09",90),monthly("2026-10",105)},"monthly",src,"2026-12-11",3).kwh,105);
+    t.near("daily leap boundary",forecast(repo->metadata(),{{"daily","2024-02-29",src,4},{"daily","2024-02-28",src,2}},"daily",src,"2024-03-01",2).kwh,3);
+    t.near("zero forecast",forecast(repo->metadata(),{monthly("2026-11",0)},"monthly",src,"2026-12-11",1).kwh,0);t.near("max forecast",forecast(repo->metadata(),{monthly("2026-10",std::numeric_limits<double>::max()),monthly("2026-11",std::numeric_limits<double>::max())},"monthly",src,"2026-12-11",2).kwh,std::numeric_limits<double>::max());
+    repo->edit_history(monthly("2026-09",0),99,"2026-12-11");repo=DatasetRepository::open(dir);t.near("history edit and restart",repo->history().front().kwh,99);repo->remove_history(monthly("2026-09",0));t.check("history remove",repo->history().size()==2);repo->add_history(monthly("2026-09",90),"2026-12-11");
+    repo->add("Fan","Cooling",75,2,8);repo->add("LED","Lighting",10,5,5);repo->add("Fridge","Kitchen",150,1,10);repo->add("Washer","Laundry",500,1,1);
+    auto original=read_file(dir/"appliances.csv");FlatTariff flat(7,100);ProgressiveTariff prog({{50,4},{100,6},{std::nullopt,8}},100);auto a=compare(repo->metadata(),repo->catalog(),30,{{1,4}},&flat);t.near("A baseline",a.original,103.5);t.near("A revised",a.revised,85.5);t.near("A saved",a.saved,18);t.near("A reduction",*a.reduction,18/103.5*100);t.near("A flat original",a.billing->original,824.5);t.near("A flat revised",a.billing->revised,698.5);t.near("A flat saved",a.billing->saved,126);
+    a=compare(repo->metadata(),repo->catalog(),30,{{1,4}},&prog);t.near("A progressive original",a.billing->original,628);t.near("A progressive revised",a.billing->revised,513);t.near("A progressive saved",a.billing->saved,115);
+    t.check("scenario baseline unchanged",read_file(dir/"appliances.csv")==original&&repo->catalog().find(1)->daily_hours()==8);t.check("absent billing",!compare(repo->metadata(),repo->catalog(),30,{{1,4}},nullptr).billing);FlatTariff zero(0,0);t.near("configured zero bill",compare(repo->metadata(),repo->catalog(),30,{{1,4}},&zero).billing->saved,0);t.check("negative savings",compare(repo->metadata(),repo->catalog(),30,{{1,12}},nullptr).saved<0);
+    t.rejects<std::exception>("duplicate override",[&]{compare(repo->metadata(),repo->catalog(),30,{{1,1},{1,2}},nullptr);});t.rejects<std::exception>("unknown ID",[&]{compare(repo->metadata(),repo->catalog(),30,{{999,1}},nullptr);});t.rejects<std::exception>("invalid hours",[&]{compare(repo->metadata(),repo->catalog(),30,{{1,25}},nullptr);});
+    auto b=DatasetRepository::create(parent/"B",DatasetClass::synthetic);b->add("LED bulbs","Lighting",10,4,6);b->add("Fans","Cooling",75,3,8);b->add("Laptop","Electronics",65,1,5);b->add("Television","Electronics",100,1,4);b->add("Water heater","Heating",2000,1,1);b->configure(std::make_unique<ProgressiveTariff>(std::vector<TariffSlab>{{100,4},{200,6},{std::nullopt,8}},100));auto x=compare(b->metadata(),b->catalog(),30,{{2,6},{5,0.5}},b->tariff());t.near("B original",x.original,142.95);t.near("B revised",x.revised,99.45);t.near("B saved",x.saved,43.5);t.near("B original bill",x.billing->original,757.7);t.near("B revised bill",x.billing->revised,497.8);t.near("B saved bill",x.billing->saved,259.9);t.near("B fan savings",x.rows[1].original_kwh-x.rows[1].revised_kwh,13.5);t.near("B heater savings",x.rows[4].original_kwh-x.rows[4].revised_kwh,30);
+    auto empty=DatasetRepository::create(parent/"empty",DatasetClass::household);t.check("zero baseline N/A",!compare(empty->metadata(),empty->catalog(),30,{},nullptr).reduction);
+    History full;for(int y=1000;y<2000;++y)for(int m=1;m<=10;++m)full.push_back(monthly(std::to_string(y)+(m==10?"-10":"-0"+std::to_string(m)),1));
+    t.check("maximum history roundtrip",decode_history(encode_history(full)).size()==10000);full.push_back(monthly("2000-01",1));t.rejects<std::exception>("history capacity limit",[&]{encode_history(full);});
+    t.rejects<std::exception>("forecast duplicate direct input",[&]{forecast(repo->metadata(),{monthly("2026-11",1),monthly("2026-11",2)},"monthly",src,"2026-12-01",1);});
+    t.near("constant forecast",forecast(repo->metadata(),{monthly("2026-10",42),monthly("2026-11",42)},"monthly",src,"2026-12-01",2).kwh,42);
+    auto mark=repo->metadata().high_water;repo->remove(mark);repo=DatasetRepository::open(dir);t.check("restart ID not reused",repo->add("UTF-8 \xe0\xa4\xb5","C",10,1,0)==mark+1);t.check("history survived appliance edits",repo->history().size()==3);
+    auto history_bytes=read_file(dir/"history.csv");write_file(dir/"history.csv","bad\n");t.rejects<std::exception>("corrupt history blocks open",[&]{DatasetRepository::open(dir);});auto recovered=DatasetRepository::recover_history(dir);t.check("history backup verified",recovered->history().size()==2&&recovered->metadata().high_water==mark+1);t.check("history damage retained",read_file(dir/"history.csv.damaged")=="bad\n");t.check("source snapshot was nonempty",!history_bytes.empty());
+    auto fault=DatasetRepository::create(parent/"history-fault",DatasetClass::synthetic);fault->add_history(monthly("2026-09",10),"2026-12-01");auto old_history=read_file(parent/"history-fault"/"history.csv");fs::remove(parent/"history-fault"/"history.csv.bak");fs::create_directory(parent/"history-fault"/"history.csv.bak");
+    t.rejects<std::exception>("history commit failure",[&]{fault->add_history(monthly("2026-10",20),"2026-12-01");});t.check("failed history write preserves active and canonical",fault->frozen()&&fault->history().size()==1&&read_file(parent/"history-fault"/"history.csv")==old_history);t.check("failed history write retains temporary evidence",fs::exists(parent/"history-fault"/"history.csv.tmp"));t.rejects<std::exception>("pending history write blocks open",[&]{DatasetRepository::open(parent/"history-fault");});
+    auto bad=parent/"B";write_file(bad/"metadata.csv","bad\n");t.rejects<std::exception>("history recovery blocks corrupt metadata",[&]{DatasetRepository::recover_history(bad);});
+    std::cout<<t.total-t.failed<<'/'<<t.total<<" passed\n";return t.failed?1:0;
+}

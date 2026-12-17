@@ -1,0 +1,2 @@
+dataset_id,dataset_class,granularity,history_source,as_of,window,predictions,excluded_zero,skipped_gaps,mae_kwh,rmse_kwh,mape_percent
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,monthly,user_entered_estimate,2026-12-01,2,1,0,0,45,45,25

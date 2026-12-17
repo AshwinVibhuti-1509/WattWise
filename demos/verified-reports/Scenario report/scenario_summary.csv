@@ -1,0 +1,2 @@
+dataset_id,dataset_class,baseline_kwh,revised_kwh,saved_kwh,baseline_cost_inr,revised_cost_inr,saved_cost_inr,reduction_percent
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,142.94999999999999,99.450000000000003,43.499999999999986,757.69999999999993,497.80000000000001,259.89999999999992,30.430220356768096

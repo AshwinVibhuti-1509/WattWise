@@ -1,0 +1,2 @@
+dataset_id,dataset_class,granularity,target_period,history_source,window_size,window_start,window_end,forecast_kwh
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,monthly,2026-12,user_entered_estimate,3,2026-09,2026-11,150

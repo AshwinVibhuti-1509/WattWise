@@ -1,0 +1,131 @@
+{
+  "id": "bca07f7e6c712eeb3d457f122b23a411",
+  "classification": "synthetic",
+  "appliances": [
+    {
+      "id": "1",
+      "name": "LED bulbs",
+      "category": "Lighting",
+      "power": "10.0",
+      "quantity": "4",
+      "hours": "6.0",
+      "room": "",
+      "model": "",
+      "reference": null,
+      "observation": {
+        "energy": "7.4",
+        "days": "30",
+        "quantity": "4",
+        "hours": "6.0",
+        "source": "Constructed synthetic screening fixture; not measured"
+      }
+    },
+    {
+      "id": "2",
+      "name": "Fans",
+      "category": "Cooling",
+      "power": "75.0",
+      "quantity": "3",
+      "hours": "8.0",
+      "room": "",
+      "model": "",
+      "reference": null,
+      "observation": {
+        "energy": "63",
+        "days": "30",
+        "quantity": "3",
+        "hours": "8.0",
+        "source": "Constructed synthetic screening fixture; not measured"
+      }
+    },
+    {
+      "id": "3",
+      "name": "Laptop",
+      "category": "Electronics",
+      "power": "65.0",
+      "quantity": "1",
+      "hours": "5.0",
+      "room": "",
+      "model": "",
+      "reference": null,
+      "observation": null
+    },
+    {
+      "id": "4",
+      "name": "Television",
+      "category": "Electronics",
+      "power": "100.0",
+      "quantity": "1",
+      "hours": "4.0",
+      "room": "",
+      "model": "",
+      "reference": null,
+      "observation": null
+    },
+    {
+      "id": "5",
+      "name": "Water heater",
+      "category": "Heating",
+      "power": "2000.0",
+      "quantity": "1",
+      "hours": "1.0",
+      "room": "",
+      "model": "",
+      "reference": {
+        "energy": "60",
+        "days": "30",
+        "quantity": "1",
+        "hours": "1.0",
+        "source": "Constructed synthetic reference; not independently documented"
+      },
+      "observation": {
+        "energy": "85",
+        "days": "30",
+        "quantity": "1",
+        "hours": "1.0",
+        "source": "Constructed synthetic screening fixture; not measured"
+      }
+    }
+  ],
+  "history": [
+    {
+      "granularity": "monthly",
+      "period": "2026-09",
+      "source": "user_entered_estimate",
+      "kwh": "120.0"
+    },
+    {
+      "granularity": "monthly",
+      "period": "2026-10",
+      "source": "user_entered_estimate",
+      "kwh": "150.0"
+    },
+    {
+      "granularity": "monthly",
+      "period": "2026-11",
+      "source": "user_entered_estimate",
+      "kwh": "180.0"
+    }
+  ],
+  "tariff": {
+    "mode": "progressive",
+    "fixed": "100.0",
+    "slabs": [
+      {
+        "upper": "100.0",
+        "rate": "4.0"
+      },
+      {
+        "upper": "200.0",
+        "rate": "6.0"
+      },
+      {
+        "upper": null,
+        "rate": "8.0"
+      }
+    ]
+  },
+  "schema": "wattwise-household-1",
+  "label": "Synthetic screening demonstration",
+  "highWater": "5"
+}

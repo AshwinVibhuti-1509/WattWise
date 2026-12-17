@@ -1,0 +1,6 @@
+dataset_id,dataset_class,id,name,original_hours,revised_hours,original_period_kwh,revised_period_kwh,saved_kwh
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,1,LED bulbs,6,6,7.1999999999999993,7.1999999999999993,0
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,2,Fans,8,6,54,40.5,13.5
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,3,Laptop,5,5,9.75,9.75,0
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,4,Television,4,4,12,12,0
+60b1bed700542e43f9fd4c91c1ca0c2c,synthetic,5,Water heater,1,0.5,60,30,30

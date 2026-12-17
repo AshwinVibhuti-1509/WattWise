@@ -1,0 +1,5 @@
+id,name,category,power_w,quantity,daily_hours
+1,Fan,Cooling,75,2,8
+2,LED,Lighting,10,5,5
+3,Refrigerator,Kitchen,150,1,10
+4,Washing machine,Laundry,500,1,1

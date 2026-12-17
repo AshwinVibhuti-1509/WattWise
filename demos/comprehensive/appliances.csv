@@ -1,0 +1,6 @@
+id,name,category,power_w,quantity,daily_hours
+1,LED bulbs,Lighting,10,4,6
+2,Fans,Cooling,75,3,8
+3,Laptop,Electronics,65,1,5
+4,Television,Electronics,100,1,4
+5,Water heater,Heating,2000,1,1

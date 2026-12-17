@@ -1,0 +1,8 @@
+# Household profile schema v1
+
+UTF-8 JSON ≤4 MiB. Root keys: `schema` = `wattwise-household-1`, `id` (32 lower-case hex), `classification` (`synthetic` or `household`), `label`, `highWater`, `appliances` (0–1000), `tariff`, `history` (0–10000). All numeric scalar values are decimal strings on disk. Unknown fields are not interpreted as instructions. Profile activation is transactional at the browser state boundary; invalid candidate data is rejected before activation.
+
+Appliance keys: `id` (1–2147483647; unique; ≤ highWater), `name`, `category` (trimmed valid UTF-8 ≤100 bytes), `power` (>0 ≤1000000 W), `quantity` (1–1000 integer), `hours` (0–24), optional `room`, `model` (≤100 bytes), `reference`, `observation` (null or reading).
+Reading: `energy` (finite nonnegative kWh), `days` (1–31), `quantity` (1–1000), `hours` (0–24), `source` (nonempty text). A documented reference is still user-supplied, not independently authenticated. History and tariff follow the existing accepted JavaScript validation. Class is retained through edits, copy and export. New profiles have random browser IDs; IDs are monotonic within an editing session and remain reserved through deletion and undo. Explicit imported snapshots can be externally modified or rolled back; no durable browser ID authority is claimed. No profile is stored in localStorage. The theme alone may be stored.
+
+Example `reference: null` and `observation: {"energy":"42","days":"30","quantity":"2","hours":"3","source":"User-reported observation"}`. A reading is comparable only when duration, quantity and operating hours exactly agree with the selected period and appliance. Source and assumptions must be provided; no authentication or guaranteed like-for-like operating conditions is implied.
