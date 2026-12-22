@@ -1,5 +1,11 @@
 # WattWise Studio 2.0.0-rc2
 
+![Conceptual energy calculation and native versus WebAssembly execution paths](docs/editorial/banner.svg)
+
+[Open the configured demo](https://wattwise-studio.netlify.app) · [Quick start](#quick-start) · [Verification](#verification) · [Application screenshots](#screenshots-studio-200-rc2-in-chromium)
+
+*Conceptual illustration using a fictional appliance; not an application capture, bill estimate or benchmark.*
+
 **Understand your home. Explore your energy.** WattWise Studio 2.0 executes its compiled C++17 analytical services directly in the browser via WebAssembly (`em++`), preserving the **Midnight & Coral** design identity, dark and light themes, all 17 visualization categories, and the native C++17 console and CSV companion workflows.
 
 ---
@@ -90,6 +96,15 @@ Documentation:
 | ![Savings Studio Dark](docs/screenshots/scenario-dark.png) | ![Mobile Overview Dark](docs/screenshots/mobile-overview.png) |
 
 ---
+
+## Project contributions
+
+| Role | Contribution |
+|---|---|
+| Ashwin Vibhuti | Sole student software developer; project direction, AI-assisted implementation, integration and verification work |
+| Academic teammates | Non-software academic submission support, including report printing and logistics |
+
+The maintainer reports teammate consent to portfolio publication. Academic submission attribution is retained; no other student software contribution is claimed. The historical licensing proposal remains a record of its original state. No new reuse license is granted by this editorial update.
 
 ## Licensing & Third-Party Notices
 
